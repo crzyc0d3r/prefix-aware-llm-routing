@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="825" height="605" viewBox="0 0 825 605" role="img" aria-labelledby="title description">
+  <title id="title">Prefix-Aware LLM Routing · Architecture and data flow</title>
+  <desc id="description">Token IDs and cache scope → Chained full-block hashes. Worker created / evicted / cleared events → Block-to-worker index. Chained full-block hashes → Contiguous prefix hits per worker. Block-to-worker index → Contiguous prefix hits per worker. Contiguous prefix hits per worker → Uncached prefill cost plus observed decode load. Load observations and prefill weight → Uncached prefill cost plus observed decode load. Uncached prefill cost plus observed decode load → Lowest-cost worker and score explanation.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-graph" class="glyph"><path d="m12 13 13 11-14 12m14-12 11-15M25 24l12 11"/><circle cx="10" cy="11" r="6"/><circle cx="25" cy="24" r="6"/><circle cx="38" cy="8" r="5"/><circle cx="9" cy="38" r="5"/><circle cx="39" cy="37" r="6"/></g>
+    <g id="i-stop" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m17 17 14 14m0-14L17 31"/></g>
+  </defs>
+  <rect x="1" y="1" width="823" height="603" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M158.18,72.26 C159.22,83.11 160.39,95.37 161.51,107.03" class="edge-bg"/><path d="M158.18,72.26 C159.22,83.11 160.39,95.37 161.51,107.03" class="edge"/><polygon class="arrow" points="165.06,106.3 162.45,116.9 157.88,106.99"/></g>
+    <g class="gray"><path d="M488.05,76.34 C487.55,86.06 486.99,96.65 486.46,106.81" class="edge-bg"/><path d="M488.05,76.34 C487.55,86.06 486.99,96.65 486.46,106.81" class="edge"/><polygon class="arrow" points="490.08,106.7 485.94,116.8 482.88,106.33"/></g>
+    <g class="gray"><path d="M211.12,189.26 C226.4,200.53 243.75,213.31 260.1,225.37" class="edge-bg"/><path d="M211.12,189.26 C226.4,200.53 243.75,213.31 260.1,225.37" class="edge"/><polygon class="arrow" points="261.91,222.22 268.06,231.24 257.63,228.03"/></g>
+    <g class="gray"><path d="M437.14,189.26 C421.28,200.53 403.27,213.31 386.28,225.37" class="edge-bg"/><path d="M437.14,189.26 C421.28,200.53 403.27,213.31 386.28,225.37" class="edge"/><polygon class="arrow" points="388.42,228.27 377.94,231.29 384.25,222.39"/></g>
+    <g class="gray"><path d="M371.25,310.33 C386.23,321.68 402.86,334.29 418.5,346.14" class="edge-bg"/><path d="M371.25,310.33 C386.23,321.68 402.86,334.29 418.5,346.14" class="edge"/><polygon class="arrow" points="420.49,343.13 426.53,352.23 416.14,348.88"/></g>
+    <g class="gray"><path d="M586.76,310.33 C571.78,321.68 555.14,334.29 539.51,346.14" class="edge-bg"/><path d="M586.76,310.33 C571.78,321.68 555.14,334.29 539.51,346.14" class="edge"/><polygon class="arrow" points="541.86,348.88 531.48,352.23 537.51,343.13"/></g>
+    <g class="gray"><path d="M479,431.33 C479,440.97 479,451.51 479,461.72" class="edge-bg"/><path d="M479,431.33 C479,440.97 479,451.51 479,461.72" class="edge"/><polygon class="arrow" points="482.61,461.58 479,471.88 475.4,461.58"/></g>
+    <g class="ink"><rect class="node" x="0" y="4" width="310" height="68" rx="14"/><circle class="well" cx="31" cy="38" r="20"/><use xlink:href="#i-db" transform="translate(17.8,24.8) scale(.55)"/><text x="176" y="44" class="main">Token IDs and cache scope</text></g>
+    <g class="violet"><rect class="node" x="16.5" y="121" width="299" height="68" rx="14"/><circle class="well" cx="47.5" cy="155" r="20"/><use xlink:href="#i-graph" transform="translate(34.3,141.8) scale(.55)"/><text x="187" y="161" class="main">Chained full-block hashes</text></g>
+    <g class="ink"><rect class="node" x="337.5" y="0" width="305" height="76" rx="14"/><circle class="well" cx="368.5" cy="38" r="20"/><use xlink:href="#i-doc" transform="translate(355.3,24.8) scale(.55)"/><text x="511" y="32.5" class="main">Worker created / evicted /</text><text x="511" y="55.5" class="main">cleared events</text></g>
+    <g class="red"><rect class="node" x="349" y="121" width="270" height="68" rx="14"/><circle class="well" cx="380" cy="155" r="20"/><use xlink:href="#i-stop" transform="translate(366.8,141.8) scale(.55)"/><text x="505" y="161" class="main">Block-to-worker index</text></g>
+    <g class="violet"><rect class="node" x="171" y="234" width="302" height="76" rx="14"/><circle class="well" cx="202" cy="272" r="20"/><use xlink:href="#i-chip" transform="translate(188.8,258.8) scale(.55)"/><text x="343" y="266.5" class="main">Contiguous prefix hits per</text><text x="343" y="289.5" class="main">worker</text></g>
+    <g class="green"><rect class="node" x="329.5" y="355.01" width="299" height="76" rx="14"/><circle class="well" cx="360.5" cy="393.01" r="20"/><use xlink:href="#i-bars" transform="translate(347.3,379.81) scale(.55)"/><text x="500" y="387.51" class="main">Uncached prefill cost plus</text><text x="500" y="410.51" class="main">observed decode load</text></g>
+    <g class="ink"><rect class="node" x="499.5" y="234" width="273" height="76" rx="14"/><circle class="well" cx="530.5" cy="272" r="20"/><use xlink:href="#i-doc" transform="translate(517.3,258.8) scale(.55)"/><text x="657" y="266.5" class="main">Load observations and</text><text x="657" y="289.5" class="main">prefill weight</text></g>
+    <g class="ink"><rect class="node" x="337" y="476.01" width="284" height="76" rx="14"/><circle class="well" cx="368" cy="514.01" r="20"/><use xlink:href="#i-check" transform="translate(354.8,500.81) scale(.55)"/><text x="500" y="508.51" class="main">Lowest-cost worker and</text><text x="500" y="531.51" class="main">score explanation</text></g>
+  </g>
+</svg>

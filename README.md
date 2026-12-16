@@ -23,22 +23,21 @@ The demo starts with ten requested blocks. Three workers have respectively 2, 5,
 2. Seed a SHA256 hash chain with the block size, model revision, tokenizer revision, tenant, and adapter. Each block hashes the preceding digest and its own token IDs. A changed token changes that block's hash and all later hashes.
 3. Consume explicit `created`, `evicted`, or `cleared` events. Maintain block-to-worker ownership without storing prompt text or KV tensors.
 4. Walk a request's block hashes in order for each worker, stopping at its first missing block. Later resident blocks cannot repair a missing prefix.
-5. Choose the minimum `decode_load + prefill_weight * uncached_prefill_blocks`. Ties use the worker name for deterministic results.
+5. Choose the worker with the lowest score. Break ties by worker name.
 
-Here, `uncached_prefill_blocks = (prompt_tokens - reused_full_block_tokens) / block_size`. An uncached tail contributes a fractional block rather than being dropped or earning cache credit. Decode load uses the same relative block-equivalent units; the scenario supplies those observations. A weight of zero ignores cache savings, and larger weights favor reuse more strongly.
+Let $`T`$ be the prompt length, $`R_i`$ the number of reusable tokens in the contiguous
+prefix on worker $`i`$, and $`B`$ the block size. For observed decode load
+$`L_i`$ and `prefill_weight` $`w`$, the score is
+
+```math
+\mathrm{score}_i = L_i + w \frac{T-R_i}{B}.
+```
+
+The uncached tail counts as a fractional block. Decode load uses the same relative block-equivalent units; the scenario supplies those observations. A weight of zero ignores cache savings, and larger weights favor reuse more strongly.
 
 Routing does not mutate load or assume that execution has cached anything. Only a later cache event establishes residency. The Python event API requires a monotonically increasing sequence per worker: duplicates and older events are ignored; a gap clears that worker's previous ownership before applying the new event. This conservative policy can undercount hits after lost events. A restarted producer needs a fresh index or an externally managed stream epoch; recovery snapshots and producer epochs are outside this simulation.
 
-```mermaid
-flowchart LR
-    P[Token IDs and cache scope] --> H[Chained full-block hashes]
-    E[Worker created / evicted / cleared events] --> I[Block-to-worker index]
-    H --> C[Contiguous prefix hits per worker]
-    I --> C
-    C --> S[Uncached prefill cost plus observed decode load]
-    L[Load observations and prefill weight] --> S
-    S --> W[Lowest-cost worker and score explanation]
-```
+![Prefix-Aware LLM Routing · Architecture and data flow](docs/architecture.svg)
 
 ## Scenario format
 
